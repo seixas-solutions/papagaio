@@ -1,0 +1,25 @@
+# Runtime requirements for Papagaio on macOS / Apple Silicon.
+# Canonical dependency list lives in pyproject.toml; this mirrors it for
+# `pip install -r requirements.txt` workflows.
+#
+# System dependency (not installable via pip):
+#   brew install ffmpeg
+
+# --- Core numerics / DSP ---
+# All DSP is numpy/scipy/soxr, so librosa (and its numba/llvmlite chain) is
+# intentionally NOT a core dependency. See requirements-optional.txt.
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12.1
+soxr>=0.3.7
+
+# --- CLI / UX ---
+typer>=0.12
+rich>=13.7
+pydantic>=2.7
+
+# --- Apple Silicon acceleration (extra: [mlx]) ---
+# Required for the default ASR backend and the optional LLM review pass.
+mlx>=0.15
+mlx-whisper>=0.4
+mlx-lm>=0.14

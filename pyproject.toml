@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "papagaio"
+version = "0.1.0"
+description = "Local-first AI speech refinement: removes disfluencies and repairs pacing while preserving the speaker's voice."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Seixas Solutions" }]
+requires-python = ">=3.11"
+keywords = ["speech", "asr", "whisper", "mlx", "audio-editing", "disfluency"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: MacOS X",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+# Deliberately small. All DSP (WSOLA, crossfading, VAD, resampling) is written
+# against numpy/scipy/soxr, so the core install avoids librosa — and with it
+# numba and llvmlite, which are the most fragile links in the Python audio
+# stack. Media containers are handled by shelling out to `ffmpeg` directly,
+# which is more robust than the thin `ffmpeg-python` wrapper.
+dependencies = [
+    # Core numerics / DSP
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "soundfile>=0.12.1",
+    "soxr>=0.3.7",
+    # CLI / UX
+    "typer>=0.12",
+    "rich>=13.7",
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+# Apple Silicon acceleration. Installed by default for macOS users; kept optional
+# so the package remains importable (and testable) on CI runners without Metal.
+mlx = [
+    "mlx>=0.15",
+    "mlx-whisper>=0.4",
+    "mlx-lm>=0.14",
+]
+# Cross-platform / fallback ASR + future TTS work (ROADMAP phase 4).
+torch = [
+    "torch>=2.3",
+    "torchaudio>=2.3",
+]
+# Spectral analysis and container helpers. Not needed by the core pipeline;
+# useful for prosody work and notebook exploration.
+analysis = [
+    "librosa>=0.10.1",
+    "pydub>=0.25.1",
+    "ffmpeg-python>=0.2.0",
+]
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+all = ["papagaio[mlx,torch,analysis,dev]"]
+
+[project.scripts]
+papagaio = "papagaio.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/seixas-solutions/papagaio"
+Issues = "https://github.com/seixas-solutions/papagaio/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["papagaio"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+    "B008",    # typer uses function calls in argument defaults
+    # This codebase is bilingual: Portuguese fillers ("né", "é") and typographic
+    # arrows/multiplication signs in docstrings are intentional, not typos.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    "RUF022",  # __all__ is grouped by concern, not alphabetized
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: tests that download models or process long audio",
+    "mlx: tests that require an Apple Silicon machine with MLX installed",
+]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true

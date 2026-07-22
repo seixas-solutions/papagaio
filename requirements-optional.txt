@@ -1,0 +1,21 @@
+# Optional extras. Install only what you need.
+
+# --- [analysis] spectral tooling & container helpers -------------------------
+# Pulls numba + llvmlite; expect a slow install and occasional wheel gaps on
+# brand-new Python versions.
+librosa>=0.10.1
+pydub>=0.25.1
+ffmpeg-python>=0.2.0
+
+# --- [torch] cross-platform fallback + future zero-shot TTS ------------------
+torch>=2.3
+torchaudio>=2.3
+
+# --- Cross-platform ASR fallback (non-Apple-Silicon machines) ----------------
+faster-whisper>=1.0
+
+# --- [dev] --------------------------------------------------------------------
+pytest>=8.2
+pytest-cov>=5.0
+ruff>=0.5
+mypy>=1.10
