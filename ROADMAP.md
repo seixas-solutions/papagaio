@@ -31,7 +31,7 @@ The full analyze → edit → render loop, end to end.
 - [x] TOML configuration; JSON sidecars for transcript, report and plan
 - [x] 79 synthetic tests, sub-second, no model downloads
 
-## Phase 2 — Detection quality 🔨 *next*
+## Phase 2 — Detection quality *next*
 
 Rules get you 80% and then stop. This phase is about the tail.
 
